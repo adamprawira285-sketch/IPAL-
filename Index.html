@@ -1,0 +1,384 @@
+--- START OF FILE ai_studio_code (2).html ---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPAL Primaboga Nusantara Inti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- TAMBAHAN LIBRARY PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-blue: #006eb7;
+            --primary-green: #00b050;
+            --primary-orange: #f58220;
+            --dark: #1e293b;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --red-alert: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--light-bg); color: var(--dark); line-height: 1.4; }
+        
+        /* Indikator Online/Offline */
+        #status-net { font-size: 10px; padding: 4px; text-align: center; color: white; font-weight: bold; }
+        .is-online { background: var(--primary-green); }
+        .is-offline { background: var(--red-alert); }
+
+        header { background: var(--white); padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .logo-box img { height: 35px; }
+        .company-name { font-size: 11px; font-weight: 700; color: var(--primary-blue); text-transform: uppercase; margin-top: 5px; }
+        nav { background: var(--dark); display: flex; overflow-x: auto; padding: 8px 5px; gap: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        nav::-webkit-scrollbar { display: none; }
+        .nav-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #cbd5e1; border: none; padding: 8px 15px; font-size: 11px; font-weight: 600; border-radius: 20px; white-space: nowrap; transition: 0.3s; }
+        .nav-btn.active { background: var(--primary-orange); color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .container { max-width: 800px; margin: 10px auto; padding: 0 12px 210px 12px; } /* Padding bawah ditambah untuk tombol PDF */
+        .card { background: var(--white); border-radius: 15px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; display: none; animation: fadeIn 0.3s ease; }
+        .card.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        h2 { font-size: 16px; color: var(--primary-blue); margin-bottom: 15px; border-left: 5px solid var(--primary-orange); padding-left: 12px; text-transform: uppercase; }
+        label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; color: #64748b; text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; margin-bottom: 15px; background: #fff; }
+        .table-res { overflow-x: auto; margin-bottom: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 480px; }
+        th { background: #f8fafc; padding: 10px; border-bottom: 2px solid #e2e8f0; text-align: center; color: #475569; }
+        td { padding: 8px; border-bottom: 1px solid #f1f5f9; text-align: center; }
+        .in-table { width: 100%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; border-radius: 4px; font-size: 12px; }
+        .upload-area { border: 2px dashed #cbd5e1; padding: 20px; text-align: center; border-radius: 12px; background: #f8fafc; cursor: pointer; margin-bottom: 10px; }
+        .preview-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; display: none; margin-top: 10px; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .footer-action { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
+        .btn-save { width: 100%; background: var(--primary-green); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .btn-pdf { width: 100%; background: #e11d48; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .btn-wa { width: 100%; background: #25d366; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-item { background: var(--primary-blue); color: white; padding: 15px; border-radius: 12px; text-align: center; border-bottom: 4px solid var(--primary-orange); }
+        .stat-item small { font-size: 10px; opacity: 0.8; text-transform: uppercase; }
+        .stat-item div { font-size: 20px; font-weight: 800; color: var(--primary-orange); margin-top: 5px; }
+        
+        .btn-del { background: var(--red-alert); color: white; border: none; padding: 5px 8px; border-radius: 5px; font-size: 10px; cursor: pointer; }
+
+        /* Style untuk Halaman PDF (Hidden dari Layar) */
+        #print-area { display: none; padding: 40px; color: #000; }
+        #print-area h1 { color: var(--primary-blue); font-size: 20px; margin-bottom: 5px; }
+        #print-area table { margin-top: 20px; font-size: 12px; border: 1px solid #000; }
+        #print-area th, #print-area td { border: 1px solid #000; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="status-net" class="is-online">KONEKSI ONLINE</div>
+
+<header>
+    <div class="logo-box"><img src="https://i.ibb.co/LhY0yC4/Primaboga-Logo.png"></div>
+    <div class="company-name">Primaboga Nusantara Inti - IPAL System</div>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="showTab('tab1', this)">💧 Harian</button>
+    <button class="nav-btn" onclick="showTab('tab2', this)">🧪 Chemical</button>
+    <button class="nav-btn" onclick="showTab('tab3', this)">⚙️ Alat</button>
+    <button class="nav-btn" onclick="showTab('tab4', this)">🧹 Sump Pit</button>
+    <button class="nav-btn" onclick="showTab('tab5', this)">📝 Lembur</button>
+    <button class="nav-btn" onclick="showTab('tab6', this)">📊 Portofolio</button>
+</nav>
+
+<div class="container">
+    <div id="tab1" class="card active">
+        <h2>Laporan Harian</h2>
+        <label>Tanggal Laporan</label>
+        <input type="date" id="f_tgl">
+        <div style="display: flex; gap:12px">
+            <div style="flex:1"><label>pH Air</label><input type="number" step="0.1" id="f_ph" placeholder="7.0"></div>
+            <div style="flex:1"><label>Debit (m³)</label><input type="number" id="f_debit" placeholder="0"></div>
+        </div>
+        <label>Limbah Padat (Karung)</label>
+        <input type="number" id="f_karung" placeholder="0">
+        <label>Foto Hasil Air Olahan</label>
+        <div class="upload-area" onclick="document.getElementById('img1').click()">
+            <p id="t1">📸 Tap untuk Upload Foto</p>
+            <input type="file" id="img1" hidden accept="image/*" onchange="preview(this, 'p1', 't1')">
+            <img id="p1" class="preview-img">
+        </div>
+    </div>
+
+    <div id="tab2" class="card">
+        <h2>Inventori Chemical (Kg)</h2>
+        <div class="table-res">
+            <table>
+                <thead><tr><th>Nama Bahan</th><th>Awal</th><th>Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead>
+                <tbody id="chem-rows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab3" class="card">
+        <h2>Status Mesin & Peralatan</h2>
+        <div id="alat-list"></div>
+    </div>
+
+    <div id="tab4" class="card">
+        <h2>Laporan Sump Pit</h2>
+        <textarea id="f_sump" rows="4" placeholder="Detail pembersihan sump pit..."></textarea>
+        <div class="upload-area" onclick="document.getElementById('imgSump').click()"><p id="tSump">📸 Upload Foto</p><input type="file" id="imgSump" hidden accept="image/*" onchange="preview(this, 'pSump', 'tSump')"><img id="pSump" class="preview-img"></div>
+    </div>
+
+    <div id="tab5" class="card">
+        <h2>Laporan Kerja Lembur</h2>
+        <textarea id="f_lembur" rows="4" placeholder="Detail aktivitas lembur..."></textarea>
+        <div class="upload-area" onclick="document.getElementById('imgLembur').click()"><p id="tLembur">📸 Upload Foto</p><input type="file" id="imgLembur" hidden accept="image/*" onchange="preview(this, 'pLembur', 'tLembur')"><img id="pLembur" class="preview-img"></div>
+    </div>
+
+    <div id="tab6" class="card">
+        <h2>Ringkasan Bulanan (Lokal)</h2>
+        <input type="month" id="filter_bulan" onchange="loadPortfolio()">
+        <div class="grid-stats">
+            <div class="stat-item"><small>Rata pH</small><div id="avg_ph">0</div></div>
+            <div class="stat-item"><small>Total Debit</small><div id="sum_debit">0 m³</div></div>
+            <div class="stat-item"><small>Total Sludge</small><div id="sum_sludge">0 Kg</div></div>
+            <div class="stat-item"><small>Data Masuk</small><div id="count_days">0 Hari</div></div>
+        </div>
+        
+        <h2 style="margin-top:20px">Riwayat Input (Bisa Dihapus)</h2>
+        <div class="table-res">
+            <table>
+                <thead><tr><th>Tanggal</th><th>Debit</th><th>Aksi</th></tr></thead>
+                <tbody id="histori-list"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- TEMPLATE PDF (HIDDEN) -->
+<div id="print-area">
+    <div style="text-align:center">
+        <img src="https://i.ibb.co/LhY0yC4/Primaboga-Logo.png" height="50">
+        <h1>LAPORAN OPERASIONAL IPAL</h1>
+        <p>PT Primaboga Nusantara Inti</p>
+    </div>
+    <hr style="margin:20px 0">
+    <table>
+        <tr><th width="30%">TANGGAL</th><td id="pdf_tgl"></td></tr>
+        <tr><th>pH AIR</th><td id="pdf_ph"></td></tr>
+        <tr><th>DEBIT AIR</th><td id="pdf_debit"></td></tr>
+        <tr><th>LIMBAH PADAT</th><td id="pdf_karung"></td></tr>
+    </table>
+    <h3>INVENTORI KIMIA</h3>
+    <table id="pdf_kimia_table"></table>
+    <h3>STATUS ALAT</h3>
+    <table id="pdf_alat_table"></table>
+    <h3>KETERANGAN</h3>
+    <p><b>Sump Pit:</b> <span id="pdf_sump"></span></p>
+    <p><b>Lembur:</b> <span id="pdf_lembur"></span></p>
+</div>
+
+<div class="footer-action">
+    <button id="btn-save-main" class="btn-save" onclick="saveDataFull()">💾 SIMPAN KE DATABASE & LOKAL</button>
+    <button class="btn-pdf" onclick="downloadPDF()">📄 DOWNLOAD PDF (SIAP PRINT)</button>
+    <button class="btn-wa" onclick="kirimWA()">🚀 KIRIM LAPORAN KE WHATSAPP</button>
+</div>
+
+<script>
+    // 1. PASTE URL GOOGLE APPS SCRIPT ANDA DI SINI
+    const DATABASE_URL = "URL_WEB_APP_ANDA"; 
+
+    const listKimia = ["Soda Api", "PAC Powder", "Polymer", "Antifoam", "Bakteri", "Nutrisi Bakteri"];
+    const listAlatSpec = [
+        { name: "Pompa Transfer", s1: "ON", s2: "OFF" },
+        { name: "Blower Aerasi", s1: "ON", s2: "OFF" },
+        { name: "Flowmeter", s1: "NORMAL", s2: "ERROR" },
+        { name: "Panel Kontrol", s1: "NORMAL", s2: "ALARM" },
+        { name: "Filter / Screen", s1: "BERSIH", s2: "KOTOR" },
+        { name: "Lampu UVC", s1: "ON", s2: "OFF" }
+    ];
+
+    window.onload = () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('f_tgl').value = today;
+        document.getElementById('filter_bulan').value = today.slice(0, 7);
+        
+        const cTable = document.getElementById('chem-rows');
+        listKimia.forEach((k, i) => {
+            cTable.innerHTML += `<tr><td><b>${k}</b></td><td><input type="number" class="in-table" id="k_awal_${i}" value="0" oninput="calcChem(${i})"></td><td><input type="number" class="in-table" id="k_in_${i}" value="0" oninput="calcChem(${i})"></td><td><input type="number" class="in-table" id="k_out_${i}" value="0" oninput="calcChem(${i})"></td><td><input type="number" class="in-table" id="k_sisa_${i}" value="0" readonly style="background:#f8fafc; border:none"></td></tr>`;
+        });
+
+        const aDiv = document.getElementById('alat-list');
+        listAlatSpec.forEach((a, i) => {
+            aDiv.innerHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:10px; padding:12px; background:#f8fafc; border-radius:10px; border: 1px solid #e2e8f0"><span style="font-size:13px; font-weight:600">${a.name}</span><select id="a_${i}" onchange="updateStyle(this)" style="width:100px; border:none; color:var(--primary-green); font-weight:bold; background:transparent"><option value="${a.s1}">${a.s1}</option><option value="${a.s2}">${a.s2}</option></select></div>`;
+        });
+
+        window.addEventListener('online', netStatus);
+        window.addEventListener('offline', netStatus);
+        netStatus();
+        loadPortfolio();
+    };
+
+    function netStatus() {
+        const el = document.getElementById('status-net');
+        if (navigator.onLine) {
+            el.innerText = "KONEKSI ONLINE"; el.className = "is-online";
+        } else {
+            el.innerText = "KONEKSI OFFLINE (Lokal Only)"; el.className = "is-offline";
+        }
+    }
+
+    function updateStyle(sel) {
+        const bad = ["OFF", "ERROR", "ALARM", "KOTOR"];
+        sel.style.color = bad.includes(sel.value) ? "var(--red-alert)" : "var(--primary-green)";
+    }
+
+    function showTab(id, btn) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function calcChem(i) {
+        const awl = parseFloat(document.getElementById(`k_awal_${i}`).value) || 0;
+        const ins = parseFloat(document.getElementById(`k_in_${i}`).value) || 0;
+        const out = parseFloat(document.getElementById(`k_out_${i}`).value) || 0;
+        document.getElementById(`k_sisa_${i}`).value = (awl + ins) - out;
+    }
+
+    function preview(input, pId, tId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById(pId).src = e.target.result;
+                document.getElementById(pId).style.display = 'block';
+                document.getElementById(tId).style.display = 'none';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    async function saveDataFull() {
+        const btn = document.getElementById('btn-save-main');
+        const tgl = document.getElementById('f_tgl').value;
+        if (!tgl) return alert("Pilih tanggal!");
+
+        btn.disabled = true;
+        btn.innerText = "⏳ SEDANG MENGIRIM...";
+
+        let kTxt = ""; listKimia.forEach((k, i) => { kTxt += `${k}: ${document.getElementById(`k_sisa_${i}`).value}Kg, `; });
+        let aTxt = ""; listAlatSpec.forEach((a, i) => { aTxt += `${a.name}: ${document.getElementById(`a_${i}`).value}, `; });
+
+        const payload = {
+            id: 'pb_' + Date.now(),
+            tgl: tgl,
+            ph: parseFloat(document.getElementById('f_ph').value) || 0,
+            debit: parseFloat(document.getElementById('f_debit').value) || 0,
+            karung: parseInt(document.getElementById('f_karung').value) || 0,
+            sludge_kg: (parseInt(document.getElementById('f_karung').value) || 0) * 25,
+            kimia: kTxt,
+            alat: aTxt,
+            sump_pit: document.getElementById('f_sump').value,
+            lembur: document.getElementById('f_lembur').value
+        };
+
+        localStorage.setItem(payload.id, JSON.stringify(payload));
+
+        if (navigator.onLine && DATABASE_URL !== "URL_WEB_APP_ANDA") {
+            try {
+                await fetch(DATABASE_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Menghindari isu CORS sederhana
+                    body: JSON.stringify(payload)
+                });
+                alert("✅ BERHASIL! Data terkirim ke Manager & HP.");
+            } catch (err) {
+                alert("⚠️ Gagal kirim ke Cloud, tapi data Aman di HP.");
+            }
+        } else {
+            alert("📡 Mode Offline/URL Belum Diset: Data hanya tersimpan di HP.");
+        }
+
+        btn.disabled = false;
+        btn.innerText = "💾 SIMPAN KE DATABASE & LOKAL";
+        loadPortfolio();
+    }
+
+    function downloadPDF() {
+        const tgl = document.getElementById('f_tgl').value;
+        document.getElementById('pdf_tgl').innerText = tgl;
+        document.getElementById('pdf_ph').innerText = document.getElementById('f_ph').value;
+        document.getElementById('pdf_debit').innerText = document.getElementById('f_debit').value + " m³";
+        document.getElementById('pdf_karung').innerText = document.getElementById('f_karung').value + " Karung";
+        document.getElementById('pdf_sump').innerText = document.getElementById('f_sump').value || "-";
+        document.getElementById('pdf_lembur').innerText = document.getElementById('f_lembur').value || "-";
+
+        let kHtml = "<tr><th>Bahan</th><th>Sisa Stok</th></tr>";
+        listKimia.forEach((k, i) => { kHtml += `<tr><td>${k}</td><td>${document.getElementById(`k_sisa_${i}`).value} Kg</td></tr>`; });
+        document.getElementById('pdf_kimia_table').innerHTML = kHtml;
+
+        let aHtml = "<tr><th>Alat</th><th>Status</th></tr>";
+        listAlatSpec.forEach((a, i) => { aHtml += `<tr><td>${a.name}</td><td>${document.getElementById(`a_${i}`).value}</td></tr>`; });
+        document.getElementById('pdf_alat_table').innerHTML = aHtml;
+
+        const opt = {
+            margin: 0.5,
+            filename: `Laporan_IPAL_${tgl}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        const area = document.getElementById('print-area');
+        area.style.display = 'block';
+        html2pdf().set(opt).from(area).save().then(() => { area.style.display = 'none'; });
+    }
+
+    function loadPortfolio() {
+        const bulan = document.getElementById('filter_bulan').value;
+        const historiList = document.getElementById('histori-list');
+        historiList.innerHTML = "";
+        let tPh = 0, tDebit = 0, tSludge = 0, count = 0, storageData = [];
+        
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('pb_')) {
+                const val = JSON.parse(localStorage.getItem(key));
+                storageData.push(val);
+                if (val.tgl.startsWith(bulan)) {
+                    tPh += val.ph; tDebit += val.debit; tSludge += val.sludge_kg; count++;
+                }
+            }
+        }
+
+        storageData.sort((a,b) => b.id.localeCompare(a.id)).forEach(item => {
+            historiList.innerHTML += `<tr><td>${item.tgl}</td><td>${item.debit} m³</td><td><button class="btn-del" onclick="hapusData('${item.id}')">Hapus</button></td></tr>`;
+        });
+
+        document.getElementById('avg_ph').innerText = count > 0 ? (tPh/count).toFixed(1) : 0;
+        document.getElementById('sum_debit').innerText = tDebit + " m³";
+        document.getElementById('sum_sludge').innerText = tSludge + " Kg";
+        document.getElementById('count_days').innerText = count + " Hari";
+    }
+
+    function hapusData(id) {
+        if (confirm("Hapus data dari HP?")) { localStorage.removeItem(id); loadPortfolio(); }
+    }
+
+    function kirimWA() {
+        const tgl = document.getElementById('f_tgl').value;
+        const ph = document.getElementById('f_ph').value || '-';
+        const debit = document.getElementById('f_debit').value || '0';
+        const karung = document.getElementById('f_karung').value || '0';
+        const sump = document.getElementById('f_sump').value || '-';
+        const lembur = document.getElementById('f_lembur').value || '-';
+        let cTxt = "*STOK CHEMICAL:*\n";
+        listKimia.forEach((k, i) => { cTxt += `- ${k}: ${document.getElementById(`k_sisa_${i}`).value} Kg\n`; });
+        let aTxt = "*STATUS ALAT:*\n";
+        listAlatSpec.forEach((a, i) => { aTxt += `- ${a.name}: ${document.getElementById(`a_${i}`).value}\n`; });
+
+        const pesan = encodeURIComponent(`*LAPORAN HARIAN IPAL*\n*PT PRIMABOGA NUSANTARA INTI*\n--------------------------------\n📅 Tanggal: ${tgl}\n🧪 pH Air: ${ph}\n💧 Debit: ${debit} m³\n\n${aTxt}\n${cTxt}\n📦 Sludge: ${karung} Karung (${karung * 25} Kg)\n\n🧹 *SUMP PIT:*\n${sump}\n\n📝 *LEMBUR:*\n${lembur}\n--------------------------------\n_Laporan Online & WhatsApp_`);
+        window.open(`https://wa.me/?text=${pesan}`, '_blank');
+    }
+</script>
+</body>
+</html>
